@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PawTap • Interaction study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6ee;color:#34291f;font:16px/1.5 system-ui}main{width:min(950px,94%);margin:5vh auto}header,footer,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b{font-size:23px;letter-spacing:-1px}small{font:12px monospace;letter-spacing:2px}h1{font:clamp(30px,5vw,52px)/1.1 Georgia;margin:30px 0 12px;letter-spacing:-1px}p{margin:0 0 22px}section{position:relative;background:linear-gradient(135deg,#719d9c,#315d73);border-radius:18px;padding:140px 5% 42px;overflow:hidden}article{background:#171c25;color:#d7dce4;min-height:252px;border-radius:10px;box-shadow:0 16px 36px #11263566;font:15px/1.7 monospace}nav{gap:2px;background:#303540;border-radius:10px 10px 0 0;flex-wrap:nowrap}button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:#eee4d6;min-height:44px}nav button{flex:1;padding:6px 0;font:clamp(11px,2vw,14px) monospace;background:transparent;color:#c0c7d1;position:relative;border-radius:9px 9px 0 0}button[aria-pressed=true]{background:#171c25;color:white}.ready:after{content:'•';color:#ffab50;margin-left:4px}#out{padding:27px;white-space:pre-wrap}#out::first-line{color:#8fdfbe}#cat{position:absolute;top:36px;left:87%;width:122px;transform:translateX(-50%);transition:left .52s ease,top .52s ease;background:none;padding:0;z-index:2;filter:drop-shadow(0 4px 2px #15273538)}svg{display:block;width:100%;overflow:visible}.tail,.paw,.face{transform-box:fill-box;transform-origin:50% 75%}.tail{animation:sway 2s ease-in-out infinite alternate}.paw{transform-origin:50% 0}.tap .paw{animation:tap .45s .55s 2}.mad .paw{animation:flurry .2s 8}.mad .face{animation:shake .15s 10}.mad .tail{animation-duration:.15s}.mad .brow{opacity:1}.brow{opacity:0}.sleep .eyes{transform:scaleY(.12);transform-origin:center;transform-box:fill-box}.sleep{top:calc(100% - 148px)!important}.sleep .paw{transform:scaleY(.5)}.up,.back{transform-box:fill-box;transform-origin:50% 85%}.back,.sass .up{opacity:0}.sass .back{opacity:1;animation:turn .4s backwards}.slap{transform-box:fill-box;transform-origin:0 85%}.sass .slap{animation:slap .7s .5s 4}.happy .up{animation:hop .45s 2}.paw2,.bang{opacity:0}.paw2{transform-box:fill-box;transform-origin:50% 0}.pound .rest{opacity:0}.pound .paw2,.pound .brow,.wait .brow{opacity:1}#cat.pound{top:44px}.pound svg{transform:scale(1.4);transform-origin:45% 96%;transition:transform .25s ease-out}.pound .paw{animation:pound .24s ease-in 18}.pound .paw2{animation:pound .24s .12s ease-in 18}.pound .bang{animation:bang .24s .02s 18}.pound .bang2{animation-delay:.14s}.pound .face{animation:shake .12s 36}.pound .tail{animation-duration:.12s}.stuck:after{content:'needs your OK';position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffe9d2;color:#6d2c05;font:600 12px/1 system-ui;padding:6px 9px;border-radius:7px}.stuck.pound:after{left:auto;right:calc(100% + 16px);bottom:62%;transform:none}nav .asking:after{content:'!';color:#171c25;background:#ffab50;border-radius:99px;font-weight:700;padding:0 6px;margin-left:6px}#ask{display:flex;gap:8px;padding:0 27px 20px}#ask[hidden]{display:none}#ask button{color:#171c25;font:14px system-ui;padding:6px 14px}#yes{background:#8fdfbe}@keyframes pound{0%,100%{transform:none}45%{transform:translateY(-30px) rotate(-16deg)}}@keyframes bang{0%,30%{opacity:1}55%,100%{opacity:0}}@keyframes turn{from{opacity:0;transform:scaleX(.1)}}@keyframes slap{35%{transform:rotate(-34deg)}60%{transform:rotate(16deg)}}@keyframes hop{45%{transform:translateY(-20px)}}@keyframes tap{50%{transform:translateY(-14px) rotate(-14deg)}}@keyframes flurry{50%{transform:translateY(-14px) rotate(-14deg)}}@keyframes sway{to{transform:rotate(18deg)}}@keyframes shake{50%{transform:rotate(-7deg)}}footer{margin:18px 0}#play{background:#37291f;color:white}#status{flex:1;min-width:170px}button:focus-visible{outline:3px solid #e57b32}button:hover{filter:brightness(1.12)}@media(max-width:550px){#cat.pound{top:72px}.stuck:after{left:auto;right:0;transform:none}#ask{padding-inline:18px}#cat{width:88px;top:65px}#out{padding:18px;font-size:13px}section{padding-inline:3%}footer{gap:6px}#status{flex-basis:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main><header><b>PawTap</b><small>MACOS / INTERACTIVE CONCEPT</small></header>
+<h1>Someone’s got your answer.</h1><p>Try finishing a turn. Click the cat or the marked tab, or wait six seconds to see what happens.</p>
+<section><article><nav><button>Shell</button><button>agy</button><button>Codex</button><button>Claude Code</button></nav><div id=out></div><div id=ask hidden><button id=yes>Approve</button><button id=no>Deny</button></div></article>
+<button id=cat aria-label="Go to the next finished answer">
+<svg viewBox="0 0 128 120" fill="#ff9c36" stroke="#49291d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g class=up><g class=tail fill=none><path d="M76 92 Q121 95 113 52 Q109 39 100 49" stroke-width="20"/><path d="M76 92 Q121 95 113 52 Q109 39 100 49" stroke="#ee8227" stroke-width="14"/><path d="M112 63 l5 -1 M109 77 l5 2" stroke="#a44d1b" stroke-width="6"/></g>
+<path d="M22 99 Q22 53 65 55 Q100 58 100 99Z"/>
+<g class=face><path d="M16 47 L13 13 Q14 9 19 12 L41 26 Q55 22 70 27 L91 12 Q96 10 96 16 L94 47 C111 100 0 101 16 47Z"/>
+<path d="M21 23 L24 39 L34 32 M87 23 L85 39 L76 32" fill="#fcab94" stroke="none"/>
+<path d="M43 28l3 9 M55 27v13 M67 29l-3 8 M17 56l10 2 M92 56l-9 2" stroke="#b75019" stroke-width="5"/>
+<ellipse cx="55" cy="68" rx="21" ry="13" fill="#ffe6bc" stroke="none"/>
+<g class=eyes fill="#35211b"><ellipse cx="36" cy="54" rx="4" ry="6"/><ellipse cx="74" cy="54" rx="4" ry="6"/></g>
+<path class=brow d="M28 42l13 5 M82 42l-13 5" stroke-width="4"/>
+<path d="M51 62h8l-4 4Z M55 66q-5 8-10 2 M55 66q5 8 10 2 M24 66L6 64 M24 71L8 75 M86 66l17-2 M86 71l15 4" fill="none"/></g>
+<rect class=rest x="25" y="87" width="24" height="17" rx="8" fill="#ffe6bc"/>
+<g class=paw2><path d="M25 87v17a12 12 0 0024 0V87" fill="#ffaf49"/><path d="M26 103q10-9 22 0q-1 13-11 12t-11-12" fill="#ffe6bc" stroke="none"/><path d="M33 113v-4 M41 113v-4" stroke-width="2"/></g>
+<g stroke="#ffe6bc" stroke-width="3.500" fill="none"><path class="bang" d="M94 105l8-5M96 112h9M93 118l6 5"/><path class="bang bang2" d="M20 105l-8-5M18 112h-9M21 118l-6 5"/></g>
+<g class=paw><path d="M65 87v17a12 12 0 0024 0V87" fill="#ffaf49"/><path d="M66 103q10-9 22 0q-1 13-11 12t-11-12" fill="#ffe6bc" stroke="none"/><path d="M73 113v-4 M81 113v-4" stroke-width="2"/></g></g>
+<g class=back>
+<g class=slap fill=none><path d="M84 97Q118 104 121 80Q121 68 112 68" stroke-width="20"/><path d="M84 97Q118 104 121 80Q121 68 112 68" stroke="#ee8227" stroke-width="14"/></g>
+<path d="M18 103Q14 56 58 54Q102 56 98 103Q58 109 18 103Z"/><path d="M58 88v13M46 90l3 11M70 90l-3 11" stroke="#b75019" stroke-width="5"/>
+<g class=glance><path d="M16 47 L13 13 Q14 9 19 12 L41 26 Q55 22 70 27 L91 12 Q96 10 96 16 L94 47 C111 100 0 101 16 47Z"/><path d="M36 27l3 13M50 25v18M64 28l-3 13" stroke="#b75019" stroke-width="5"/>
+<ellipse cx="82" cy="68" rx="15" ry="11" fill="#ffe6bc" stroke="none"/>
+<g fill="#35211b"><path d="M60 53h12q-1 8-6 8t-6-8zM84 53h11q-1 8-6 8t-5-8z" stroke="none"/><path d="M57 53h17M82 53h15" stroke-width="4"/></g>
+<path d="M80 63h7l-3.500 3.500Z M77 73q6-4 12 0 M96 68l14-2 M95 73l13 4" fill="none"/></g></g>
+</svg></button></section>
+<footer><button id=play>Finish next turn</button><button id=approval>Ask for approval</button><button id=reset>Reset</button><span id=status role=status></span></footer>
+<small>SIMULATED TABS · NO LIVE TERMINAL ACCESS</small></main>
+<script>
+const $=s=>document.querySelector(s),cat=$('#cat'),tabs=[...document.querySelectorAll('nav button')],queue=[],done=new Set()
+let active=0,next=0,timer,angry=false
+const note={}
+let blocked=-1,stage='',happy=false,loud=false,calm=false
+function sulk(on){stage=on?'stuck sass':'stuck tap';draw();timer=setTimeout(on?pound:()=>sulk(true),on?8000:4500)}
+function pound(){loud=true;angry=false;draw();timer=setTimeout(()=>{loud=false;calm=true;draw()},4600)}
+function ask(){if(blocked>=0)return;const i=active===3?2:3,k=queue.indexOf(i);if(k>=0)queue.splice(k,1);blocked=i;queue.unshift(i);schedule()}
+function answer(ok){const i=blocked;clearTimeout(timer);blocked=-1;queue.splice(queue.indexOf(i),1);done.add(i);note[i]=ok?'Ran npm test. All 12 checks passed.':'Stopped. Nothing was run.';loud=false;happy=true;draw();tabs[i].focus();timer=setTimeout(schedule,1000)}
+function draw(){
+ tabs.forEach((t,i)=>{t.setAttribute('aria-pressed',i===active);t.classList.toggle('ready',queue.includes(i)&&i!==blocked);t.classList.toggle('asking',i===blocked)})
+ $('#out').textContent=active?tabs[active].textContent+'  /  demo session\n\n'+(active===blocked?'Wants to run:  npm test':note[active]?note[active]:done.has(active)?['','The preview is ready.','All 12 checks passed.','I finished reviewing the changes.'][active]:'Working…'):'~/my-project   ›  git status\n\nOn branch main\nWorking tree clean\n\n› ▌'
+ const i=queue[0],t=tabs[i],rect=$('section').getBoundingClientRect()
+ if(!happy)cat.style.left=t?t.getBoundingClientRect().left+t.offsetWidth/2-rect.left+'px':'84%'
+ cat.className=happy?'happy':!t?'sleep':loud?(i===blocked?'stuck pound':'pound'):i===blocked?stage:calm?'wait':angry?'mad':'tap'
+ cat.disabled=!t||happy
+ $('#ask').hidden=active!==blocked;$('#approval').disabled=blocked>=0
+ $('#status').textContent=happy?'Thank you. Finally.':t&&loud?'Five minutes! '+t.textContent+' is still waiting for you.':t&&i===blocked?t.textContent+' needs your approval.'+(stage==='stuck sass'?'  Fine. Be like that.':''):t?(angry?'Rapid paw taps!  ':'Tap tap.  ')+t.textContent+' is ready.'+(queue.length>1?'  +'+(queue.length-1)+' waiting':''):'Napping until the next reply.'
+ $('#play').disabled=[1,2,3].every(i=>queue.includes(i)||(i===active&&done.has(i)))
+}
+function schedule(){clearTimeout(timer);angry=happy=loud=calm=false;if(queue.length){cat.className='';cat.getBoundingClientRect()}if(queue[0]===blocked)return sulk(false);draw();if(queue.length)timer=setTimeout(()=>{angry=true;draw();timer=setTimeout(pound,8000)},6000)}
+function select(i){active=i;if(i===blocked){clearTimeout(timer);loud=false;stage='stuck';return draw()}const k=queue.indexOf(i);if(k>=0)queue.splice(k,1);if(k===0)schedule();else draw()}
+tabs.forEach((t,i)=>t.onclick=()=>select(i))
+cat.onclick=()=>{const i=queue[0];select(i);if(!queue.length)tabs[i].focus()}
+$('#play').onclick=()=>{for(let n=0;n<3;n++){const i=[2,1,3][next++%3];if(queue.includes(i)||(i===active&&done.has(i)))continue;done.add(i);if(i!==active)queue.push(i);if(queue.length===1&&i===queue[0])schedule();else draw();break}}
+$('#approval').onclick=ask;$('#yes').onclick=()=>answer(true);$('#no').onclick=()=>answer(false)
+$('#reset').onclick=()=>{blocked=-1;for(const k in note)delete note[k];queue.length=0;done.clear();next=active=0;schedule()}
+window.onresize=draw;draw()
+</script></html>

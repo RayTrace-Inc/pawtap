@@ -1,0 +1,85 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>PawTap</title>
+<style>
+/* The cat from index.html, on a clear background. The app sets the mood. */
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;cursor:default}
+#cat{position:absolute;left:244px;bottom:14px;width:122px;filter:drop-shadow(0 4px 2px #15273538)}
+svg{display:block;width:100%;overflow:visible}
+.tail,.paw,.face{transform-box:fill-box;transform-origin:50% 75%}
+.tail{animation:sway 2s ease-in-out infinite alternate}
+.paw{transform-origin:50% 0}
+.tap .paw{animation:tap .45s .55s 2}
+.mad .paw{animation:flurry .2s 8}
+.mad .face{animation:shake .15s 10}
+.mad .tail{animation-duration:.15s}
+.mad .brow{opacity:1}
+.brow{opacity:0}
+.sleep .eyes{transform:scaleY(.12);transform-origin:center;transform-box:fill-box}
+.sleep .paw{transform:scaleY(.5)}
+.up,.back{transform-box:fill-box;transform-origin:50% 85%}
+.back,.sass .up{opacity:0}
+.sass .back{opacity:1;animation:turn .4s backwards}
+.slap{transform-box:fill-box;transform-origin:0 85%}
+.sass .slap{animation:slap .7s .5s 4}
+.happy .up{animation:hop .45s 2}
+.paw2,.bang{opacity:0}
+.paw2{transform-box:fill-box;transform-origin:50% 0}
+.pound .rest{opacity:0}
+.pound .paw2,.pound .brow,.wait .brow{opacity:1}
+.pound svg{transform:scale(1.4);transform-origin:45% 96%;transition:transform .25s ease-out}
+.pound .paw{animation:pound .24s ease-in 18}
+.pound .paw2{animation:pound .24s .12s ease-in 18}
+.pound .bang{animation:bang .24s .02s 18}
+.pound .bang2{animation-delay:.14s}
+.pound .face{animation:shake .12s 36}
+.pound .tail{animation-duration:.12s}
+.huff .tail{animation-duration:.3s}
+#tag{position:absolute;left:305px;bottom:136px;transform:translateX(-50%);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffe9d2;color:#6d2c05;font:600 12px/1 system-ui;padding:6px 9px;border-radius:7px;box-shadow:0 1px 4px #0003}
+#tag:empty{display:none}.pound~#tag{bottom:190px}#tag.side,.pound~#tag.side{left:auto;right:250px;bottom:70px;transform:none}
+.sleep .tail{animation-iteration-count:4}
+.still *{animation:none!important;transition:none!important}
+@keyframes tap{50%{transform:translateY(-14px) rotate(-14deg)}}
+@keyframes flurry{50%{transform:translateY(-14px) rotate(-14deg)}}
+@keyframes sway{to{transform:rotate(18deg)}}
+@keyframes shake{50%{transform:rotate(-7deg)}}
+@keyframes turn{from{opacity:0;transform:scaleX(.1)}}
+@keyframes slap{35%{transform:rotate(-34deg)}60%{transform:rotate(16deg)}}
+@keyframes hop{45%{transform:translateY(-20px)}}
+@keyframes pound{0%,100%{transform:none}45%{transform:translateY(-30px) rotate(-16deg)}}
+@keyframes bang{0%,30%{opacity:1}55%,100%{opacity:0}}
+</style>
+<body><div id=cat class=sleep><svg viewBox="0 0 128 120" fill="#ff9c36" stroke="#49291d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g class=up><g class=tail fill=none><path d="M76 92 Q121 95 113 52 Q109 39 100 49" stroke-width="20"/><path d="M76 92 Q121 95 113 52 Q109 39 100 49" stroke="#ee8227" stroke-width="14"/><path d="M112 63 l5 -1 M109 77 l5 2" stroke="#a44d1b" stroke-width="6"/></g>
+<path d="M22 99 Q22 53 65 55 Q100 58 100 99Z"/>
+<g class=face><path d="M16 47 L13 13 Q14 9 19 12 L41 26 Q55 22 70 27 L91 12 Q96 10 96 16 L94 47 C111 100 0 101 16 47Z"/>
+<path d="M21 23 L24 39 L34 32 M87 23 L85 39 L76 32" fill="#fcab94" stroke="none"/>
+<path d="M43 28l3 9 M55 27v13 M67 29l-3 8 M17 56l10 2 M92 56l-9 2" stroke="#b75019" stroke-width="5"/>
+<ellipse cx="55" cy="68" rx="21" ry="13" fill="#ffe6bc" stroke="none"/>
+<g class=eyes fill="#35211b"><ellipse cx="36" cy="54" rx="4" ry="6"/><ellipse cx="74" cy="54" rx="4" ry="6"/></g>
+<path class=brow d="M28 42l13 5 M82 42l-13 5" stroke-width="4"/>
+<path d="M51 62h8l-4 4Z M55 66q-5 8-10 2 M55 66q5 8 10 2 M24 66L6 64 M24 71L8 75 M86 66l17-2 M86 71l15 4" fill="none"/></g>
+<rect class=rest x="25" y="87" width="24" height="17" rx="8" fill="#ffe6bc"/>
+<g class=paw2><path d="M25 87v17a12 12 0 0024 0V87" fill="#ffaf49"/><path d="M26 103q10-9 22 0q-1 13-11 12t-11-12" fill="#ffe6bc" stroke="none"/><path d="M33 113v-4 M41 113v-4" stroke-width="2"/></g>
+<g stroke="#ffe6bc" stroke-width="3.500" fill="none"><path class="bang" d="M94 105l8-5M96 112h9M93 118l6 5"/><path class="bang bang2" d="M20 105l-8-5M18 112h-9M21 118l-6 5"/></g>
+<g class=paw><path d="M65 87v17a12 12 0 0024 0V87" fill="#ffaf49"/><path d="M66 103q10-9 22 0q-1 13-11 12t-11-12" fill="#ffe6bc" stroke="none"/><path d="M73 113v-4 M81 113v-4" stroke-width="2"/></g></g>
+<g class=back>
+<g class=slap fill=none><path d="M84 97Q118 104 121 80Q121 68 112 68" stroke-width="20"/><path d="M84 97Q118 104 121 80Q121 68 112 68" stroke="#ee8227" stroke-width="14"/></g>
+<path d="M18 103Q14 56 58 54Q102 56 98 103Q58 109 18 103Z"/><path d="M58 88v13M46 90l3 11M70 90l-3 11" stroke="#b75019" stroke-width="5"/>
+<g class=glance><path d="M16 47 L13 13 Q14 9 19 12 L41 26 Q55 22 70 27 L91 12 Q96 10 96 16 L94 47 C111 100 0 101 16 47Z"/><path d="M36 27l3 13M50 25v18M64 28l-3 13" stroke="#b75019" stroke-width="5"/>
+<ellipse cx="82" cy="68" rx="15" ry="11" fill="#ffe6bc" stroke="none"/>
+<g fill="#35211b"><path d="M60 53h12q-1 8-6 8t-6-8zM84 53h11q-1 8-6 8t-5-8z" stroke="none"/><path d="M57 53h17M82 53h15" stroke-width="4"/></g>
+<path d="M80 63h7l-3.500 3.500Z M77 73q6-4 12 0 M96 68l14-2 M95 73l13 4" fill="none"/></g></g>
+</svg></div><div id=tag role=status></div>
+<script>
+const cat=document.getElementById('cat'),tag=document.getElementById('tag')
+let shown=''
+// visit changes whenever the cat goes to a different alert, so the same mood plays again.
+function show(mood,text,visit,still,side){
+ document.body.classList.toggle('still',still)
+ tag.className=side?'side':''
+ if(tag.textContent!==text)tag.textContent=text
+ const now=mood+'|'+visit
+ if(now===shown)return
+ if(mood.split(' ').includes('tap')&&shown.split('|')[1]===String(visit)&&cat.className.split(' ').includes('tap')){cat.className=mood;shown=now;return}
+ shown=now;cat.className='';cat.getBoundingClientRect();cat.className=mood
+}
+</script></html>

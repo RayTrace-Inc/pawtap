@@ -1,0 +1,16 @@
+{
+  "name": "pawtap",
+  "version": "0.1.0",
+  "description": "A desktop cat that tells you when Claude Code, Codex or agy is waiting for you.",
+  "type": "module",
+  "bin": { "pawtap": "bin/pawtap.mjs" },
+  "os": ["darwin"],
+  "engines": { "node": ">=18" },
+  "files": ["bin", "src", "dist"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "node scripts/build.mjs"
+  },
+  "keywords": ["claude-code", "codex", "antigravity", "wezterm", "notifications", "macos", "cat"]
+}
