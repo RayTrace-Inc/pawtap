@@ -2,15 +2,40 @@
   "name": "pawtap",
   "version": "0.1.0",
   "description": "A desktop cat that tells you when Claude Code, Codex or agy is waiting for you.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RayTrace-Inc/pawtap.git"
+  },
+  "homepage": "https://github.com/RayTrace-Inc/pawtap#readme",
+  "bugs": "https://github.com/RayTrace-Inc/pawtap/issues",
   "type": "module",
-  "bin": { "pawtap": "bin/pawtap.mjs" },
-  "os": ["darwin"],
-  "engines": { "node": ">=18" },
-  "files": ["bin", "src", "dist"],
+  "bin": {
+    "pawtap": "bin/pawtap.mjs"
+  },
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "dist"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "prepack": "node scripts/build.mjs"
   },
-  "keywords": ["claude-code", "codex", "antigravity", "wezterm", "notifications", "macos", "cat"]
+  "keywords": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "wezterm",
+    "notifications",
+    "macos",
+    "cat"
+  ]
 }
