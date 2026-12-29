@@ -37,6 +37,33 @@
     }
   }
 
+  // Several Codex windows can be open in one folder, and Codex does not say which one
+  // an event came from. If you just typed, the tab in front is where you sent the message.
+  function createTabMemory() {
+    const tabs = new Map() // session -> terminal
+    const JUST_TYPED = 3 // seconds
+    // e.ttys: every terminal the event could belong to. front: the one in front.
+    return function resolve(e, front, idle) {
+      const possible = e.ttys || []
+      if (tabs.has(e.session) && !possible.includes(tabs.get(e.session))) tabs.delete(e.session) // that window was closed
+      if (e.event === 'UserPromptSubmit') {
+        // Codex can also send a message by itself, so the tab in front alone proves nothing.
+        const typedIn = typeof idle === 'number' && idle < JUST_TYPED && possible.includes(front) ? front : null
+        const tty = possible.length === 1 ? possible[0] : typedIn
+        const owner = [...tabs].find(([session, used]) => used === tty && session !== e.session)
+        // A queued message can go out while you type in another Codex. That tab has an
+        // owner, so a session that already has its own tab keeps it.
+        if (tty && !(owner && tabs.has(e.session))) {
+          if (owner) tabs.delete(owner[0])
+          tabs.set(e.session, tty)
+        }
+      }
+      const tty = tabs.get(e.session) || (possible.length === 1 ? possible[0] : null)
+      if (e.event === 'SessionEnd') tabs.delete(e.session)
+      return tty
+    }
+  }
+
   function createBrain(options) {
     const config = Object.assign({}, DEFAULTS, options)
     const items = new Map()
@@ -156,7 +183,7 @@
     }
   }
 
-  const api = { createBrain, meaning, T }
+  const api = { createBrain, createTabMemory, meaning, T }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else root.PawTap = api
 })(typeof globalThis !== 'undefined' ? globalThis : this)

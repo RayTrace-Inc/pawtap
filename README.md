@@ -26,7 +26,7 @@ PawTap needs no macOS permissions: no Accessibility, Screen Recording or Input M
 
 Codex only runs hooks you trust: after setup, type `/hooks` in Codex and trust the PawTap entries. `pawtap status` shows what is connected, and `pawtap uninstall` removes only PawTap's own entries.
 
-**Limits for now:** the label names the tab, but the cat sits at the window's top right corner, not on the tab itself. With several WezTerm windows open it stays in the screen corner. In other terminals it can name the agent but not the tab.
+**Limits for now:** the label names the tab, but the cat sits at the window's top right corner, not on the tab itself. With several WezTerm windows open it stays in the screen corner. In other terminals it can name the agent but not the tab. With several Codex windows open in one folder, it knows the tab once you have sent that Codex a message.
 
 Run the tests with `npm test`.
 

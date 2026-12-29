@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-const { createBrain, meaning } = createRequire(import.meta.url)('../app/brain.cjs')
+const { createBrain, createTabMemory, meaning } = createRequire(import.meta.url)('../app/brain.cjs')
 
 // A pretend Mac: steps the clock half a second at a time, like the app does.
 function desk(options) {
@@ -162,4 +162,41 @@ test('several overdue replies pound one at a time', () => {
   const seen = new Set()
   for (let i = 0; i < 40; i++) { d.run(0.5); if (d.view.mood === 'pound') seen.add(d.view.key) }
   assert.equal(seen.size, 2)
+})
+
+const ev = (event, session, ttys = ['t1', 't2']) => ({ event, session, ttys })
+
+test('two Codex windows in one folder are told apart by where you typed', () => {
+  const which = createTabMemory()
+  assert.equal(which(ev('Stop', 'a'), 't1', 0), null, 'never guesses before a message')
+  assert.equal(which(ev('UserPromptSubmit', 'a'), 'other', 0), null, 'not in a Codex tab')
+  assert.equal(which(ev('UserPromptSubmit', 'a'), 't1', 0), 't1')
+  assert.equal(which(ev('UserPromptSubmit', 'b'), 't2', 2), 't2')
+  assert.equal(which(ev('Stop', 'a'), 't2', 0), 't1')
+  assert.equal(which(ev('PermissionRequest', 'b'), 'other', 0), 't2')
+  assert.equal(which(ev('UserPromptSubmit', 'a'), 't2', 0), 't1', 'a queued message does not move it')
+})
+
+test('a message Codex sends by itself does not name the tab in front', () => {
+  const which = createTabMemory()
+  for (const idle of [3, 60, null, undefined]) assert.equal(which(ev('UserPromptSubmit', 'a'), 't1', idle), null)
+})
+
+test('a wrong Codex tab corrects itself', () => {
+  const which = createTabMemory()
+  which(ev('UserPromptSubmit', 'a'), 't2', 0) // really in t1
+  assert.equal(which(ev('UserPromptSubmit', 'b'), 't2', 0), 't2', 'the real owner takes it back')
+  assert.equal(which(ev('Stop', 'a'), 't2', 0), null)
+  which(ev('UserPromptSubmit', 'c'), 't1', 0)
+  assert.equal(which(ev('UserPromptSubmit', 'c', ['t1', 't2', 't3']), 't3', 0), 't3', 'resumed in a free tab')
+})
+
+test('a Codex tab is forgotten when its window or session ends', () => {
+  const which = createTabMemory()
+  which(ev('UserPromptSubmit', 'a'), 't1', 0)
+  assert.equal(which(ev('Stop', 'a', ['t2', 't3']), 't2', 0), null)
+  which(ev('UserPromptSubmit', 'c'), 't1', 0)
+  assert.equal(which(ev('SessionEnd', 'c'), null, 0), 't1')
+  assert.equal(which(ev('Stop', 'c'), null, 0), null)
+  assert.equal(which(ev('Stop', 'd', ['t9']), null, null), 't9', 'one window needs no memory')
 })

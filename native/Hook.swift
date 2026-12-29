@@ -53,8 +53,9 @@ func folder(of pid: pid_t) -> String? {
 }
 
 var (tty, host) = lookUp(from: getppid())
+var candidates: [String]?
 // Codex runs its sessions in a background server that has no terminal. Find the Codex
-// window open in the same folder. With more than one, say so rather than guess a tab.
+// windows open in the same folder. The app works out which one, or names no tab.
 if tty == nil, agent == "codex", let cwd = body["cwd"] as? String {
   var pids = [pid_t](repeating: 0, count: 8192)
   let n = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
@@ -64,7 +65,8 @@ if tty == nil, agent == "codex", let cwd = body["cwd"] as? String {
   }.map { lookUp(from: $0) }
   if let first = open.first {
     host = open.allSatisfy { $0.host == first.host } ? first.host : nil
-    tty = Set(open.map { $0.tty }).count == 1 ? first.tty : "several"
+    candidates = Array(Set(open.compactMap { $0.tty })).sorted().prefix(30).map { $0 }
+    tty = candidates?.count == 1 ? first.tty : "several"
   }
 }
 
@@ -77,6 +79,7 @@ message["reason"] = text("terminationReason", limit: 40)
 message["idle"] = body["fullyIdle"] as? Bool
 message["sub"] = body["agent_id"] is String
 message["tty"] = tty
+message["ttys"] = candidates
 message["host"] = host.map { Int($0) }
 
 let home = env["PAWTAP_DIR"] ?? NSHomeDirectory() + "/Library/Application Support/PawTap"

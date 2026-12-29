@@ -25,18 +25,27 @@ struct WezTerm {
   }
 
   static func run(_ host: pid_t, _ sock: String, _ args: [String]) -> Data? {
-    guard let tool = tool(host) else { return nil }
+    guard let tool = tool(host) else { return failed("no wezterm program next to process \(host)") }
     let p = Process(), out = Pipe()
     p.executableURL = URL(fileURLWithPath: tool)
     p.arguments = ["cli", "--no-auto-start"] + args
     p.environment = ["HOME": NSHomeDirectory(), "PATH": "/usr/bin:/bin", "WEZTERM_UNIX_SOCKET": sock]
     p.standardOutput = out; p.standardError = FileHandle.nullDevice; p.standardInput = FileHandle.nullDevice
-    guard (try? p.run()) != nil else { return nil }
+    do { try p.run() } catch { return failed("could not start wezterm: \(error.localizedDescription)") }
     let stop = DispatchWorkItem { if p.isRunning { p.terminate() } }
     DispatchQueue.global().asyncAfter(deadline: .now() + 2, execute: stop)
     let data = out.fileHandleForReading.readDataToEndOfFile()
     p.waitUntilExit(); stop.cancel()
-    return p.terminationStatus == 0 ? data : nil
+    guard p.terminationStatus == 0 else { return failed("wezterm \(args[0]) ended with \(p.terminationStatus)") }
+    healthy = true
+    return data
+  }
+  /// Written to the log once per run of failures, not on every try.
+  private static var healthy = true
+  private static func failed(_ why: String) -> Data? {
+    if healthy { log("\(Date().formatted(date: .omitted, time: .standard)) \(why)") }
+    healthy = false
+    return nil
   }
 
   static func look(_ host: pid_t, _ sock: String) -> WezTerm? {
@@ -139,7 +148,7 @@ final class CatWindow: NSObject, WKNavigationDelegate {
 // MARK: - App
 
 final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
-  var cat: CatWindow!, status: NSStatusItem!, js: JSContext!, brain: JSValue!
+  var cat: CatWindow!, status: NSStatusItem!, js: JSContext!, brain: JSValue!, whichTab: JSValue!
   var view: [String: Any] = [:], config: [String: Any] = [:], lastState = ""
   var wez: [String: WezTerm] = [:], missing: [String: Int] = [:]
   var locked = false, polling = false, lastPoll = Date.distantPast, visit = 0, lastKey = "", snoozedUntil = Date.distantPast
@@ -155,6 +164,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard let file = Bundle.main.url(forResource: "brain", withExtension: "cjs"), let code = try? String(contentsOf: file, encoding: .utf8) else { log("brain.cjs is missing"); exit(1) }
     js.evaluateScript(code)
     brain = js.objectForKeyedSubscript("PawTap").invokeMethod("createBrain", withArguments: [["nagMinutes": nag]])
+    whichTab = js.objectForKeyedSubscript("PawTap").invokeMethod("createTabMemory", withArguments: [])
     guard listen() else { log("could not open the event socket"); exit(1) }
     cat = CatWindow()
     cat.clicks.onClick = { [weak self] in self?.clicked() }
@@ -215,14 +225,21 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   /// Runs on `work`, one event at a time, so events stay in order.
   func receive(_ m: [String: Any]) {
-    var e = m
     // The terminal decides the tab. WEZTERM_PANE is not used, because a background
     // server can carry the number of whichever tab first started it.
-    if let host = e["host"] as? Int, let tty = e["tty"] as? String {
-      let sock = NSHomeDirectory() + "/.local/share/wezterm/gui-sock-\(host)"
-      if let pane = WezTerm.look(pid_t(host), sock)?.panes.first(where: { $0.tty == tty }) { e["sock"] = sock; e["pane"] = pane.id }
+    let host = m["host"] as? Int, sock = host.map { NSHomeDirectory() + "/.local/share/wezterm/gui-sock-\($0)" }
+    let wez = m["tty"] is String && host != nil ? WezTerm.look(pid_t(host!), sock!) : nil
+    DispatchQueue.main.async {
+      var e = m
+      if let wez, let sock { self.wez[sock] = wez }
+      if m["ttys"] != nil {
+        let front = wez?.panes.first { $0.id == wez?.focused }?.tty
+        if let known = self.whichTab.call(withArguments: [m, front ?? NSNull(), wez?.idle ?? NSNull()]), known.isString { e["tty"] = known.toString() }
+      }
+      if let pane = wez?.panes.first(where: { $0.tty == e["tty"] as? String }) { e["sock"] = sock; e["pane"] = pane.id }
+      self.brain.invokeMethod("event", withArguments: [e])
+      self.lastPoll = .distantPast; self.busyUntil = Date().addingTimeInterval(3); self.tick()
     }
-    DispatchQueue.main.async { self.brain.invokeMethod("event", withArguments: [e]); self.lastPoll = .distantPast; self.busyUntil = Date().addingTimeInterval(3); self.tick() }
   }
 
   // MARK: The loop
@@ -236,9 +253,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     polling = true; lastPoll = Date()
     let targets = Dictionary(live.map { ($0.sock!, $0.host!) }, uniquingKeysWith: { a, _ in a })
     work.async {
-      let seen = targets.compactMapValues { host in host }.reduce(into: [String: WezTerm]()) { $0[$1.key] = WezTerm.look($1.value, $1.key) }
+      let seen = targets.reduce(into: [String: WezTerm]()) { $0[$1.key] = WezTerm.look($1.value, $1.key) }
       DispatchQueue.main.async {
-        self.polling = false; self.wez = seen
+        self.polling = false
+        for sock in targets.keys {
+          // WezTerm sometimes misses a question. Keep the last answer, but not what is in front.
+          if let w = seen[sock] { self.wez[sock] = w } else { self.wez[sock]?.focused = nil }
+        }
         for p in live {
           let id = "\(p.sock!)#\(p.pane!)"
           guard let w = seen[p.sock!] else { continue }
