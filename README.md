@@ -8,6 +8,16 @@ pawtap setup     # shows which hook files it will change, then asks
 pawtap demo      # pretend an agent needs your approval
 ```
 
+PawTap is not on npm yet. Until it is, build it yourself. You need macOS, Node 18 or later and Apple's command line tools:
+
+```sh
+git clone https://github.com/RayTrace-Inc/pawtap.git
+cd pawtap
+npm run build
+npm install -g "$(npm pack | tail -1)"
+pawtap setup
+```
+
 - **An answer is ready:** the cat taps, gets impatient, then waits. Click it to jump to the tab.
 - **An agent needs your OK:** it goes first in line, and the cat turns its back until you answer.
 - **Five minutes without a reply:** the cat pounds on the terminal once. Change or turn this off from the paw in the menu bar.
@@ -18,7 +28,7 @@ Codex only runs hooks you trust: after setup, type `/hooks` in Codex and trust t
 
 **Limits for now:** the label names the tab, but the cat sits at the window's top right corner, not on the tab itself. With several WezTerm windows open it stays in the screen corner. In other terminals it can name the agent but not the tab.
 
-To build from source you need Apple's command line tools: `npm run build`, then `npm test`.
+Run the tests with `npm test`.
 
 ## The original study
 

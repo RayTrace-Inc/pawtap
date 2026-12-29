@@ -13,6 +13,21 @@ const EVENTS = {
     ['PostToolUse', '*'], ['PostToolUseFailure', '*'], ['UserPromptSubmit'], ['SessionEnd']],
   codex: [['Stop'], ['Interrupt'], ['PermissionRequest'], ['PostToolUse'], ['UserPromptSubmit'], ['SessionEnd']],
 }
+// The name people see for each hook. Codex shows it in /hooks, and calls a hook
+// without one "Unnamed hook". agy has no such field: its hooks sit under "pawtap".
+const LABELS = {
+  Stop: (name) => `${name} finished`,
+  StopFailure: (name) => `${name} hit an error`,
+  Interrupt: (name) => `you stopped ${name}`,
+  PermissionRequest: (name) => `${name} needs your OK`,
+  PreToolUse: (name) => `${name} has a question`,
+  PostToolUse: (name) => `${name} is working again`,
+  PostToolUseFailure: (name) => `${name} is working again`,
+  UserPromptSubmit: () => 'you replied',
+  SessionEnd: (name) => `${name} closed`,
+}
+const label = (agent, event) => `PawTap: tell the cat ${LABELS[event](agent === 'codex' ? 'Codex' : 'Claude Code')}`
+
 // Claude Code added Interrupt in 2.1.335. Older versions do not know the name.
 const atLeast = (version, wanted) => {
   const a = (version ?? '').split('.').map(Number), b = wanted.split('.').map(Number)
@@ -33,7 +48,7 @@ export function addHooks(agent, config, hook, { version } = {}) {
   for (const [event, matcher] of EVENTS[agent]) {
     if (agent === 'claude' && event === 'Interrupt' && !atLeast(version, '2.1.335')) continue
     const short = event === 'SessionEnd' || event === 'Interrupt'
-    const handler = { type: 'command', command: run, timeout: short ? 1 : 5, ...(short ? {} : { async: true }) }
+    const handler = { type: 'command', command: run, timeout: short ? 1 : 5, statusMessage: label(agent, event), ...(short ? {} : { async: true }) }
     // Appended last: Codex records trust by position, so existing hooks stay trusted.
     ;(next.hooks[event] ??= []).push({ ...(matcher ? { matcher } : {}), hooks: [handler] })
   }

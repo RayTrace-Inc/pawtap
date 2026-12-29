@@ -28,6 +28,15 @@ test('existing hooks keep their position, which Codex uses to remember trust', (
   assert.deepEqual(next.hooks.PreToolUse, config().hooks.PreToolUse)
 })
 
+test('every hook carries the PawTap name', () => {
+  for (const agent of ['claude', 'codex']) {
+    for (const [event, groups] of Object.entries(addHooks(agent, {}, hook, { version: '2.1.354' }).hooks)) {
+      assert.match(groups[0].hooks[0].statusMessage ?? '', /^PawTap: /, `${agent} ${event}`)
+    }
+  }
+  assert.deepEqual(Object.keys(addHooks('agy', {}, hook)), ['pawtap'])
+})
+
 test('older Claude Code versions do not get the Interrupt hook', () => {
   assert.ok(!addHooks('claude', {}, hook, { version: '2.1.334' }).hooks.Interrupt)
   assert.ok(!addHooks('claude', {}, hook, {}).hooks.Interrupt)
