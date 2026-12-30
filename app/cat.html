@@ -2,7 +2,7 @@
 <style>
 /* The cat from index.html, on a clear background. The app sets the mood. */
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;cursor:default}
-#cat{position:absolute;left:244px;bottom:14px;width:122px;filter:drop-shadow(0 4px 2px #15273538)}
+#cat{position:absolute;left:244px;bottom:50px;width:122px;transform-origin:73px 100%;filter:drop-shadow(0 4px 2px #15273538)}
 svg{display:block;width:100%;overflow:visible}
 .tail,.paw,.face{transform-box:fill-box;transform-origin:50% 75%}
 .tail{animation:sway 2s ease-in-out infinite alternate}
@@ -33,8 +33,13 @@ svg{display:block;width:100%;overflow:visible}
 .pound .face{animation:shake .12s 36}
 .pound .tail{animation-duration:.12s}
 .huff .tail{animation-duration:.3s}
-#tag{position:absolute;left:305px;bottom:136px;transform:translateX(-50%);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffe9d2;color:#6d2c05;font:600 12px/1 system-ui;padding:6px 9px;border-radius:7px;box-shadow:0 1px 4px #0003}
-#tag:empty{display:none}.pound~#tag{bottom:190px}#tag.side,.pound~#tag.side{left:auto;right:250px;bottom:70px;transform:none}
+#tag{position:absolute;left:305px;bottom:172px;transform:translateX(-50%);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffe9d2;color:#6d2c05;font:600 12px/1 system-ui;padding:6px 9px;border-radius:7px;box-shadow:0 1px 4px #0003}
+#tag:empty{display:none}.pound~#tag{bottom:226px}#tag.side,.pound~#tag.side{left:auto;right:394px;max-width:222px;bottom:106px;transform:none}
+#tag.side.right,.pound~#tag.side.right{right:auto;left:376px;max-width:236px}
+.pound~#tag.side{right:420px;max-width:198px}.pound~#tag.side.right{left:394px;max-width:222px}
+/* Close to the top of the screen a smaller cat sits on the tab, with its label below. */
+#tag.under,.pound~#tag.under{left:317px;bottom:14px}
+.small .pound svg{transform:none}
 .sleep .tail{animation-iteration-count:4}
 .still *{animation:none!important;transition:none!important}
 @keyframes tap{50%{transform:translateY(-14px) rotate(-14deg)}}
@@ -73,9 +78,11 @@ svg{display:block;width:100%;overflow:visible}
 const cat=document.getElementById('cat'),tag=document.getElementById('tag')
 let shown=''
 // visit changes whenever the cat goes to a different alert, so the same mood plays again.
-function show(mood,text,visit,still,side){
+function show(mood,text,visit,still,side,scale){
  document.body.classList.toggle('still',still)
- tag.className=side?'side':''
+ tag.className=side
+ document.body.classList.toggle('small',side==='under')
+ cat.style.transform=scale<1?`scale(${scale})`:''
  if(tag.textContent!==text)tag.textContent=text
  const now=mood+'|'+visit
  if(now===shown)return

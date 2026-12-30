@@ -64,6 +64,38 @@
     }
   }
 
+  // WezTerm does not say where it draws a tab, so work it out from the titles.
+  // Reads the parts of wezterm.lua that change the tab bar. null means "drawn in
+  // a way we cannot work out", and the cat stays at the window's corner.
+  function tabStyle(lua) {
+    const code = String(lua || '').replace(/--\[\[[\s\S]*?\]\]/g, '').replace(/--[^\n]*/g, '')
+    const is = (name, value) => new RegExp(name + '\\s*=\\s*' + value).test(code)
+    if (/format-tab-title|set_left_status|INTEGRATED_BUTTONS|window_frame\s*=\s*\{[^}]*font|window_frame\.font/.test(code)) return null
+    if (is('use_fancy_tab_bar', 'false') || is('enable_tab_bar', 'false') || is('tab_bar_at_bottom', 'true')) return null
+    return {
+      numbers: !is('show_tab_index_in_tab_bar', 'false'),
+      zeroBased: is('tab_and_split_indices_are_zero_based', 'true'),
+      plus: !is('show_new_tab_button_in_tab_bar', 'false'),
+      hideSingle: is('hide_tab_bar_if_only_one_tab', 'true'),
+    }
+  }
+
+  // The middle of a tab, in points from the window's left edge.
+  // measure(text) is its width in 12 point Helvetica Bold. WezTerm uses Roboto Bold,
+  // which is a little narrower. The other numbers are its padding and close button.
+  const TAB = { roboto: 0.9375, extra: 23.5, left: 4 }
+  function tabCenter(titles, index, barWidth, style, measure) {
+    if (!style || !(index >= 0 && index < titles.length) || (titles.length === 1 && style.hideSingle)) return null
+    const most = barWidth / (titles.length + (style.plus ? 1 : 0)) - 2 // crowded tabs share the bar
+    let x = TAB.left
+    for (let i = 0; ; i++) {
+      const text = (style.numbers ? (i + (style.zeroBased ? 0 : 1)) + ': ' : '') + titles[i]
+      const width = Math.min(most, measure(text) * TAB.roboto + TAB.extra)
+      if (i === index) return x + width / 2
+      x += width
+    }
+  }
+
   function createBrain(options) {
     const config = Object.assign({}, DEFAULTS, options)
     const items = new Map()
@@ -183,7 +215,7 @@
     }
   }
 
-  const api = { createBrain, createTabMemory, meaning, T }
+  const api = { createBrain, createTabMemory, tabStyle, tabCenter, meaning, T }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   else root.PawTap = api
 })(typeof globalThis !== 'undefined' ? globalThis : this)

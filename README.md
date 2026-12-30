@@ -94,7 +94,7 @@ The hook passes on the agent's name, what happened, the name of the tool involve
 
 ## Limits for now
 
-- The label names the tab, but the cat sits at the window's top right corner, not on the tab itself.
+- The cat finds a tab by measuring the tab titles, because WezTerm does not say where it draws them. If your `wezterm.lua` restyles the tab bar (the retro bar, a bar at the bottom, custom titles or fonts), the cat stays at the window's top right corner and the label names the tab.
 - With several WezTerm windows open, or when WezTerm is covered, the cat stays in the corner of the screen.
 - With several Codex windows open in one folder, it knows the tab once you have typed a message in it.
 - agy does not announce approvals, so the cat only notices its questions, errors and finished answers.
