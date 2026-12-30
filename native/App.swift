@@ -106,13 +106,14 @@ final class ClickView: NSView {
 
 final class CatWindow: NSObject, WKNavigationDelegate {
   // The cat's box inside the panel. Keep in step with #cat in cat.html.
-  static let size = NSSize(width: 620, height: 230), cat = NSRect(x: 244, y: 14, width: 122, height: 116)
+  static let size = NSSize(width: 620, height: 270), cat = NSRect(x: 244, y: 50, width: 122, height: 116)
+  static let paw: CGFloat = 73 // the tapping paw, from the cat's left. It stays put when the cat shrinks.
   let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
   // A second, cat-sized window takes the clicks. The big one lets every click through,
   // so PawTap never has to watch the mouse, which macOS treats as input monitoring.
   let button = NSPanel(contentRect: cat, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
   let web: WKWebView, clicks = ClickView()
-  private var ready = false, pending: String?, target = NSPoint.zero
+  private var ready = false, pending: String?, target = NSPoint.zero, size: CGFloat = 1
 
   override init() {
     web = WKWebView(frame: NSRect(origin: .zero, size: Self.size))
@@ -136,25 +137,31 @@ final class CatWindow: NSObject, WKNavigationDelegate {
     ready = true
     if let p = pending { web.evaluateJavaScript(p) }
   }
-  func show(mood: String, text: String, visit: Int, still: Bool, side: String) {
-    guard let args = try? JSONSerialization.data(withJSONObject: [mood, text, visit, still, side]) else { return }
+  func show(mood: String, text: String, visit: Int, still: Bool, side: String, scale: CGFloat) {
+    guard let args = try? JSONSerialization.data(withJSONObject: [mood, text, visit, still, side, Double(scale)]) else { return }
     let script = "show(...\(String(decoding: args, as: UTF8.self)))"
     if script == pending { return }
     pending = script
     if ready { web.evaluateJavaScript(script) }
   }
   func hide() { panel.orderOut(nil); button.orderOut(nil) }
+  private func clickable(at origin: NSPoint) -> NSRect {
+    let c = Self.cat
+    return NSRect(x: origin.x + c.minX + Self.paw * (1 - size), y: origin.y + c.minY, width: c.width * size, height: c.height * size)
+  }
   /// Puts the cat's feet at a point on the screen.
-  func stand(at feet: NSPoint, glide: Bool) {
+  func stand(at feet: NSPoint, scale: CGFloat, glide: Bool) {
     let origin = NSPoint(x: (feet.x - Self.cat.minX).rounded(), y: (feet.y - Self.cat.minY).rounded())
-    if origin == target, panel.isVisible { return }
+    if origin == target, scale == size, panel.isVisible { return }
+    size = scale
+    if button.parent != nil { button.setFrame(clickable(at: panel.frame.origin), display: false) } // then moves along with the panel
     let far = hypot(origin.x - target.x, origin.y - target.y) > 60
     target = origin
     if glide, far, panel.isVisible {
       NSAnimationContext.runAnimationGroup { $0.duration = 0.5; panel.animator().setFrame(NSRect(origin: origin, size: Self.size), display: true) }
     } else { panel.setFrameOrigin(origin) }
     panel.orderFrontRegardless()
-    if button.parent == nil { button.setFrameOrigin(NSPoint(x: origin.x + Self.cat.minX, y: origin.y + Self.cat.minY)); panel.addChildWindow(button, ordered: .above) }
+    if button.parent == nil { button.setFrame(clickable(at: origin), display: false); panel.addChildWindow(button, ordered: .above) }
   }
 }
 
@@ -313,8 +320,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let spot = mood == "sleep" ? nil : place.flatMap { onTopOf($0, tall: mood.contains("pound")) }
     onWindow = spot != nil
     if mood == "sleep", config["hideNap"] as? Bool == true { cat.hide() } else {
-      cat.stand(at: spot?.feet ?? edge(), glide: !still)
-      cat.show(mood: mood, text: label(view, pounding: mood.contains("pound")), visit: visit, still: still, side: spot?.side ?? "")
+      cat.stand(at: spot?.feet ?? edge(), scale: spot?.scale ?? 1, glide: !still)
+      cat.show(mood: mood, text: label(view, pounding: mood.contains("pound")), visit: visit, still: still, side: spot?.side ?? "", scale: spot?.scale ?? 1)
     }
     let waiting = view["waiting"] as? Int ?? 0
     status.button?.title = waiting > 0 ? " \(waiting)" : ""
@@ -358,7 +365,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   /// On the agent's tab, or else at the right end of its window. nil when that window is hidden, covered or uncertain.
-  func onTopOf(_ p: Place, tall: Bool) -> (feet: NSPoint, side: String)? {
+  func onTopOf(_ p: Place, tall: Bool) -> (feet: NSPoint, side: String, scale: CGFloat)? {
     guard let host = p.host, let primary = NSScreen.screens.first else { return nil }
     if let sock = p.sock, p.pane != nil, let w = wez[sock], w.windows > 1 { return nil } // cannot tell which window yet
     let me = ProcessInfo.processInfo.processIdentifier
@@ -376,14 +383,24 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSPoint(x: tab ?? win.maxX - 40, y: top - 20)) }) else { return nil }
     let right = min(win.maxX, screen.visibleFrame.maxX) - box.width
     let above = top + box.height * 1.45 + 30 <= screen.visibleFrame.maxY
-    // Above the window it taps down on the tab. Inside, it hangs from the tab by its paws.
-    let x = tab.map { max(screen.visibleFrame.minX, min(right, $0 - (above ? 73 : 52))) } ?? right - 36
-    let y = above ? top - 9 : min(top - (tab == nil ? 2 : 22), screen.visibleFrame.maxY) - height
-    let covered = CGRect(x: x, y: primary.frame.maxY - y - box.height, width: box.width, height: box.height)
+    let paw = CatWindow.paw
+    var x = tab.map { max(screen.visibleFrame.minX, min(right, $0 - paw)) } ?? right - 36
+    var y = top - 9, side = "", scale: CGFloat = 1
+    if !above {
+      // Too close to the top of the screen for the whole cat. A smaller one still fits on
+      // the tab, over the menu bar. In full screen there is no room even for that.
+      let feet = top - 20, fits = min(1, (screen.frame.maxY - feet) / 106)
+      if let tab, fits >= 0.45 {
+        scale = (fits * 100).rounded(.down) / 100; y = feet; side = "under"
+        x = max(screen.visibleFrame.minX - paw * (1 - scale), min(right, tab - paw))
+      } else {
+        y = min(top - (tab == nil ? 2 : 28), screen.visibleFrame.maxY) - height
+        side = tab != nil && x - screen.visibleFrame.minX < 250 ? "side right" : "side" // where the label has room
+      }
+    }
+    let covered = CGRect(x: x + paw * (1 - scale), y: primary.frame.maxY - y - box.height * scale, width: box.width * scale, height: box.height * scale)
     if all[..<index].contains(where: { $0.frame.intersects(covered) }) { return nil }
-    if above { return (NSPoint(x: x, y: y), "") }
-    let roomy = x - screen.visibleFrame.minX > 250 // for the label on the cat's left
-    return (NSPoint(x: x, y: y), tab == nil ? "side" : roomy ? "side reach" : "side reach right")
+    return (NSPoint(x: x, y: y), side, scale)
   }
 
   // MARK: Opening a pane

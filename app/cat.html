@@ -2,7 +2,7 @@
 <style>
 /* The cat from index.html, on a clear background. The app sets the mood. */
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;user-select:none;cursor:default}
-#cat{position:absolute;left:244px;bottom:14px;width:122px;filter:drop-shadow(0 4px 2px #15273538)}
+#cat{position:absolute;left:244px;bottom:50px;width:122px;transform-origin:73px 100%;filter:drop-shadow(0 4px 2px #15273538)}
 svg{display:block;width:100%;overflow:visible}
 .tail,.paw,.face{transform-box:fill-box;transform-origin:50% 75%}
 .tail{animation:sway 2s ease-in-out infinite alternate}
@@ -33,23 +33,16 @@ svg{display:block;width:100%;overflow:visible}
 .pound .face{animation:shake .12s 36}
 .pound .tail{animation-duration:.12s}
 .huff .tail{animation-duration:.3s}
-#tag{position:absolute;left:305px;bottom:136px;transform:translateX(-50%);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffe9d2;color:#6d2c05;font:600 12px/1 system-ui;padding:6px 9px;border-radius:7px;box-shadow:0 1px 4px #0003}
-#tag:empty{display:none}.pound~#tag{bottom:190px}#tag.side,.pound~#tag.side{left:auto;right:394px;max-width:222px;bottom:70px;transform:none}
+#tag{position:absolute;left:305px;bottom:172px;transform:translateX(-50%);max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#ffe9d2;color:#6d2c05;font:600 12px/1 system-ui;padding:6px 9px;border-radius:7px;box-shadow:0 1px 4px #0003}
+#tag:empty{display:none}.pound~#tag{bottom:226px}#tag.side,.pound~#tag.side{left:auto;right:394px;max-width:222px;bottom:106px;transform:none}
 #tag.side.right,.pound~#tag.side.right{right:auto;left:376px;max-width:236px}
 .pound~#tag.side{right:420px;max-width:198px}.pound~#tag.side.right{left:394px;max-width:222px}
-/* Inside a window the cat hangs from the tab by its front paws and taps it. */
-.hold{opacity:0}.grab{transform-box:fill-box;transform-origin:50% 100%}
-.reach .tap .hold,.reach .mad .hold,.reach .pound .hold,.reach .tap .foot,.reach .mad .foot,.reach .pound .foot{opacity:1}
-.reach .tap .paw,.reach .mad .paw,.reach .pound .paw,.reach .pound .paw2,.reach .pound .bang{opacity:0;animation:none}
-.foot{opacity:0}.reach .pound .rest{opacity:1}
-.reach .tap .g2{animation:pat .45s .55s 2}
-.reach .mad .g2{animation:pat .2s 8}
-.reach .pound .g2{animation:pat .24s ease-in 18}
-.reach .pound .g1{animation:pat .24s .12s ease-in 18}
+/* Close to the top of the screen a smaller cat sits on the tab, with its label below. */
+#tag.under,.pound~#tag.under{left:317px;bottom:14px}
+.small .pound svg{transform:none}
 .sleep .tail{animation-iteration-count:4}
 .still *{animation:none!important;transition:none!important}
 @keyframes tap{50%{transform:translateY(-14px) rotate(-14deg)}}
-@keyframes pat{50%{transform:translateY(13px) rotate(8deg)}}
 @keyframes flurry{50%{transform:translateY(-14px) rotate(-14deg)}}
 @keyframes sway{to{transform:rotate(18deg)}}
 @keyframes shake{50%{transform:rotate(-7deg)}}
@@ -62,7 +55,6 @@ svg{display:block;width:100%;overflow:visible}
 <body><div id=cat class=sleep><svg viewBox="0 0 128 120" fill="#ff9c36" stroke="#49291d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <g class=up><g class=tail fill=none><path d="M76 92 Q121 95 113 52 Q109 39 100 49" stroke-width="20"/><path d="M76 92 Q121 95 113 52 Q109 39 100 49" stroke="#ee8227" stroke-width="14"/><path d="M112 63 l5 -1 M109 77 l5 2" stroke="#a44d1b" stroke-width="6"/></g>
 <path d="M22 99 Q22 53 65 55 Q100 58 100 99Z"/>
-<g class=hold><g class="grab g1"><path d="M12 12L30 50" stroke-width="21" fill="none"/><path d="M12 12L30 50" stroke="#ff9c36" stroke-width="15" fill="none"/><ellipse cx="10" cy="4" rx="15" ry="12" fill="#ffe6bc"/><path d="M5 -5v5 M15 -5v5" stroke-width="2"/></g><g class="grab g2"><path d="M98 12L80 50" stroke-width="21" fill="none"/><path d="M98 12L80 50" stroke="#ff9c36" stroke-width="15" fill="none"/><ellipse cx="100" cy="4" rx="15" ry="12" fill="#ffe6bc"/><path d="M95 -5v5 M105 -5v5" stroke-width="2"/></g></g>
 <g class=face><path d="M16 47 L13 13 Q14 9 19 12 L41 26 Q55 22 70 27 L91 12 Q96 10 96 16 L94 47 C111 100 0 101 16 47Z"/>
 <path d="M21 23 L24 39 L34 32 M87 23 L85 39 L76 32" fill="#fcab94" stroke="none"/>
 <path d="M43 28l3 9 M55 27v13 M67 29l-3 8 M17 56l10 2 M92 56l-9 2" stroke="#b75019" stroke-width="5"/>
@@ -70,7 +62,7 @@ svg{display:block;width:100%;overflow:visible}
 <g class=eyes fill="#35211b"><ellipse cx="36" cy="54" rx="4" ry="6"/><ellipse cx="74" cy="54" rx="4" ry="6"/></g>
 <path class=brow d="M28 42l13 5 M82 42l-13 5" stroke-width="4"/>
 <path d="M51 62h8l-4 4Z M55 66q-5 8-10 2 M55 66q5 8 10 2 M24 66L6 64 M24 71L8 75 M86 66l17-2 M86 71l15 4" fill="none"/></g>
-<rect class=rest x="25" y="87" width="24" height="17" rx="8" fill="#ffe6bc"/><rect class=foot x="65" y="87" width="24" height="17" rx="8" fill="#ffe6bc"/>
+<rect class=rest x="25" y="87" width="24" height="17" rx="8" fill="#ffe6bc"/>
 <g class=paw2><path d="M25 87v17a12 12 0 0024 0V87" fill="#ffaf49"/><path d="M26 103q10-9 22 0q-1 13-11 12t-11-12" fill="#ffe6bc" stroke="none"/><path d="M33 113v-4 M41 113v-4" stroke-width="2"/></g>
 <g stroke="#ffe6bc" stroke-width="3.500" fill="none"><path class="bang" d="M94 105l8-5M96 112h9M93 118l6 5"/><path class="bang bang2" d="M20 105l-8-5M18 112h-9M21 118l-6 5"/></g>
 <g class=paw><path d="M65 87v17a12 12 0 0024 0V87" fill="#ffaf49"/><path d="M66 103q10-9 22 0q-1 13-11 12t-11-12" fill="#ffe6bc" stroke="none"/><path d="M73 113v-4 M81 113v-4" stroke-width="2"/></g></g>
@@ -86,10 +78,11 @@ svg{display:block;width:100%;overflow:visible}
 const cat=document.getElementById('cat'),tag=document.getElementById('tag')
 let shown=''
 // visit changes whenever the cat goes to a different alert, so the same mood plays again.
-function show(mood,text,visit,still,side){
+function show(mood,text,visit,still,side,scale){
  document.body.classList.toggle('still',still)
  tag.className=side
- document.body.classList.toggle('reach',side.includes('reach'))
+ document.body.classList.toggle('small',side==='under')
+ cat.style.transform=scale<1?`scale(${scale})`:''
  if(tag.textContent!==text)tag.textContent=text
  const now=mood+'|'+visit
  if(now===shown)return
