@@ -14,13 +14,15 @@ func log(_ s: String) { FileHandle.standardError.write(Data(("pawtap: " + s + "\
 /// What WezTerm says about one running instance. Asked with the `wezterm` that ships
 /// inside the running app: another installed version may not speak the same protocol.
 struct WezTerm {
-  struct Pane { let id, tab, window: Int; let tty: String }
+  struct Pane { let id, tab, window: Int; let tty, title: String; let active: Bool }
   var panes: [Pane] = []
   var focused: Int?, idle: Double? // seconds since the last input WezTerm received
 
   static func tool(_ host: pid_t) -> String? {
-    guard let exe = NSRunningApplication(processIdentifier: host)?.executableURL else { return nil }
-    let path = exe.deletingLastPathComponent().appendingPathComponent("wezterm").path
+    // Asks the system directly: NSRunningApplication can come back empty off the main thread.
+    var exe = [CChar](repeating: 0, count: 4096)
+    guard proc_pidpath(host, &exe, UInt32(exe.count)) > 0 else { return nil }
+    let path = URL(fileURLWithPath: String(cString: exe)).deletingLastPathComponent().appendingPathComponent("wezterm").path
     return FileManager.default.isExecutableFile(atPath: path) ? path : nil
   }
 
@@ -56,7 +58,8 @@ struct WezTerm {
     var w = WezTerm()
     w.panes = list.compactMap { r in
       guard let id = r["pane_id"] as? Int, let tab = r["tab_id"] as? Int, let win = r["window_id"] as? Int else { return nil }
-      return Pane(id: id, tab: tab, window: win, tty: r["tty_name"] as? String ?? "")
+      return Pane(id: id, tab: tab, window: win, tty: r["tty_name"] as? String ?? "",
+        title: (r["tab_title"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? r["title"] as? String ?? "", active: r["is_active"] as? Bool ?? true)
     }
     let clients = rows("list-clients") ?? []
     let client = clients.first { ($0["pid"] as? Int) == Int(host) } ?? clients.first
@@ -66,11 +69,21 @@ struct WezTerm {
   }
 
   var windows: Int { Set(panes.map(\.window)).count }
-  func tabNumber(_ pane: Int) -> Int? {
+  func tabNumber(_ pane: Int) -> Int? { tabs(around: pane).map { $0.index + 1 } }
+  /// The titles of all tabs in the pane's window, left to right, and which one holds the pane.
+  func tabs(around pane: Int) -> (titles: [String], index: Int)? {
     guard let p = panes.first(where: { $0.id == pane }) else { return nil }
     var tabs: [Int] = []
     for q in panes where q.window == p.window && !tabs.contains(q.tab) { tabs.append(q.tab) }
-    return tabs.firstIndex(of: p.tab).map { $0 + 1 }
+    let titles = tabs.map { t in (panes.first { $0.tab == t && $0.active } ?? panes.first { $0.tab == t })?.title ?? "" }
+    return tabs.firstIndex(of: p.tab).map { (titles, $0) }
+  }
+  /// The user's wezterm.lua, which can change how tabs are drawn.
+  static func settings() -> String {
+    for path in ["/.wezterm.lua", "/.config/wezterm/wezterm.lua"] {
+      if let s = try? String(contentsOfFile: NSHomeDirectory() + path, encoding: .utf8) { return s }
+    }
+    return ""
   }
 }
 
@@ -93,7 +106,7 @@ final class ClickView: NSView {
 
 final class CatWindow: NSObject, WKNavigationDelegate {
   // The cat's box inside the panel. Keep in step with #cat in cat.html.
-  static let size = NSSize(width: 480, height: 230), cat = NSRect(x: 244, y: 14, width: 122, height: 116)
+  static let size = NSSize(width: 620, height: 230), cat = NSRect(x: 244, y: 14, width: 122, height: 116)
   let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
   // A second, cat-sized window takes the clicks. The big one lets every click through,
   // so PawTap never has to watch the mouse, which macOS treats as input monitoring.
@@ -123,7 +136,7 @@ final class CatWindow: NSObject, WKNavigationDelegate {
     ready = true
     if let p = pending { web.evaluateJavaScript(p) }
   }
-  func show(mood: String, text: String, visit: Int, still: Bool, side: Bool) {
+  func show(mood: String, text: String, visit: Int, still: Bool, side: String) {
     guard let args = try? JSONSerialization.data(withJSONObject: [mood, text, visit, still, side]) else { return }
     let script = "show(...\(String(decoding: args, as: UTF8.self)))"
     if script == pending { return }
@@ -152,6 +165,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var view: [String: Any] = [:], config: [String: Any] = [:], lastState = ""
   var wez: [String: WezTerm] = [:], missing: [String: Int] = [:]
   var locked = false, polling = false, lastPoll = Date.distantPast, visit = 0, lastKey = "", snoozedUntil = Date.distantPast
+  var lastTab: (id: String, x: CGFloat)?
   var source: DispatchSourceRead?, timer: Timer?, onWindow = false, busyUntil = Date.distantPast
   let work = DispatchQueue(label: "pawtap.wezterm")
   var now: Double { Date().timeIntervalSince1970 * 1000 }
@@ -228,7 +242,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // The terminal decides the tab. WEZTERM_PANE is not used, because a background
     // server can carry the number of whichever tab first started it.
     let host = m["host"] as? Int, sock = host.map { NSHomeDirectory() + "/.local/share/wezterm/gui-sock-\($0)" }
-    let wez = m["tty"] is String && host != nil ? WezTerm.look(pid_t(host!), sock!) : nil
+    let ask = m["tty"] is String && host != nil
+    // Without an answer the alert would lose its tab, so a missed question is asked again.
+    let wez = ask ? WezTerm.look(pid_t(host!), sock!) ?? WezTerm.look(pid_t(host!), sock!) : nil
     DispatchQueue.main.async {
       var e = m
       if let wez, let sock { self.wez[sock] = wez }
@@ -298,7 +314,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     onWindow = spot != nil
     if mood == "sleep", config["hideNap"] as? Bool == true { cat.hide() } else {
       cat.stand(at: spot?.feet ?? edge(), glide: !still)
-      cat.show(mood: mood, text: label(view, pounding: mood.contains("pound")), visit: visit, still: still, side: spot?.side ?? false)
+      cat.show(mood: mood, text: label(view, pounding: mood.contains("pound")), visit: visit, still: still, side: spot?.side ?? "")
     }
     let waiting = view["waiting"] as? Int ?? 0
     status.button?.title = waiting > 0 ? " \(waiting)" : ""
@@ -326,8 +342,23 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     return NSPoint(x: s.maxX - CatWindow.cat.width - 24, y: s.minY + 4)
   }
 
-  /// The top edge of the agent's window, or nil when that window is hidden, covered or uncertain.
-  func onTopOf(_ p: Place, tall: Bool) -> (feet: NSPoint, side: Bool)? {
+  /// The middle of the agent's tab, from the window's left edge. nil when that cannot be worked out.
+  func tabMiddle(_ p: Place, in width: CGFloat) -> CGFloat? {
+    guard let sock = p.sock, let pane = p.pane, let t = wez[sock]?.tabs(around: pane) else { return nil }
+    let font = NSFont(name: "Helvetica-Bold", size: 12) ?? .boldSystemFont(ofSize: 12)
+    let measure: @convention(block) (String) -> Double = { NSAttributedString(string: $0, attributes: [.font: font]).size().width }
+    let rules = js.objectForKeyedSubscript("PawTap")!
+    guard let style = rules.invokeMethod("tabStyle", withArguments: [WezTerm.settings()]), !style.isNull,
+      let x = rules.invokeMethod("tabCenter", withArguments: [t.titles, t.index, Double(width), style, JSValue(object: measure, in: js)!]), x.isNumber else { return nil }
+    // Agents animate their titles, which nudges the tabs. Do not shuffle along with that.
+    let id = "\(sock)#\(pane)#\(t.index)", new = CGFloat(x.toDouble())
+    if let old = lastTab, old.id == id, abs(old.x - new) < 16 { return old.x }
+    lastTab = (id, new)
+    return new
+  }
+
+  /// On the agent's tab, or else at the right end of its window. nil when that window is hidden, covered or uncertain.
+  func onTopOf(_ p: Place, tall: Bool) -> (feet: NSPoint, side: String)? {
     guard let host = p.host, let primary = NSScreen.screens.first else { return nil }
     if let sock = p.sock, p.pane != nil, let w = wez[sock], w.windows > 1 { return nil } // cannot tell which window yet
     let me = ProcessInfo.processInfo.processIdentifier
@@ -341,13 +372,18 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let win = all[index].frame, box = CatWindow.cat, height = tall ? box.height * 1.45 : box.height
     // Window list coordinates start at the top left of the first screen.
     let top = primary.frame.maxY - win.minY
-    guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSPoint(x: win.maxX - 40, y: top - 20)) }) else { return nil }
-    let x = min(win.maxX, screen.visibleFrame.maxX) - box.width - 36
+    let tab = tabMiddle(p, in: win.width).map { win.minX + $0 }
+    guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSPoint(x: tab ?? win.maxX - 40, y: top - 20)) }) else { return nil }
+    let right = min(win.maxX, screen.visibleFrame.maxX) - box.width
     let above = top + box.height * 1.45 + 30 <= screen.visibleFrame.maxY
-    let y = above ? top - 9 : min(top, screen.visibleFrame.maxY) - height - 2
+    // Above the window it taps down on the tab. Inside, it hangs from the tab by its paws.
+    let x = tab.map { max(screen.visibleFrame.minX, min(right, $0 - (above ? 73 : 52))) } ?? right - 36
+    let y = above ? top - 9 : min(top - (tab == nil ? 2 : 22), screen.visibleFrame.maxY) - height
     let covered = CGRect(x: x, y: primary.frame.maxY - y - box.height, width: box.width, height: box.height)
     if all[..<index].contains(where: { $0.frame.intersects(covered) }) { return nil }
-    return (NSPoint(x: x, y: y), !above)
+    if above { return (NSPoint(x: x, y: y), "") }
+    let roomy = x - screen.visibleFrame.minX > 250 // for the label on the cat's left
+    return (NSPoint(x: x, y: y), tab == nil ? "side" : roomy ? "side reach" : "side reach right")
   }
 
   // MARK: Opening a pane

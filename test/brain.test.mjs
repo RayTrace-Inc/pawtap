@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-const { createBrain, createTabMemory, meaning } = createRequire(import.meta.url)('../app/brain.cjs')
+const { createBrain, createTabMemory, tabStyle, tabCenter, meaning } = createRequire(import.meta.url)('../app/brain.cjs')
 
 // A pretend Mac: steps the clock half a second at a time, like the app does.
 function desk(options) {
@@ -199,4 +199,28 @@ test('a Codex tab is forgotten when its window or session ends', () => {
   assert.equal(which(ev('SessionEnd', 'c'), null, 0), 't1')
   assert.equal(which(ev('Stop', 'c'), null, 0), null)
   assert.equal(which(ev('Stop', 'd', ['t9']), null, null), 't9', 'one window needs no memory')
+})
+
+// Title widths and tab edges measured in a real WezTerm window, 1849 points wide.
+const measured = { one: 190.3, two: 242.7, three: 98.7 }
+const plain = tabStyle('config.show_tab_index_in_tab_bar = false\nconfig.show_new_tab_button_in_tab_bar = false')
+
+test('the middle of each tab matches what WezTerm really draws', () => {
+  const middle = (i) => tabCenter(['one', 'two', 'three'], i, 1849, plain, (t) => measured[t])
+  for (const [i, left, right] of [[0, 4, 211], [1, 211, 462], [2, 462, 578]]) assert.ok(Math.abs(middle(i) - (left + right) / 2) < 8, `tab ${i + 1}: ${middle(i)}`)
+})
+
+test('crowded tabs share the bar, and tab numbers count as part of the title', () => {
+  const wide = () => 500
+  assert.equal(tabCenter(Array(10).fill('x'), 9, 1000, plain, wide), 4 + 9 * 98 + 49)
+  const seen = []
+  tabCenter(['a', 'b'], 1, 1000, tabStyle(''), (t) => { seen.push(t); return 50 })
+  assert.deepEqual(seen, ['1: a', '2: b'])
+})
+
+test('a tab bar drawn in an unknown way gives no position', () => {
+  for (const lua of ['config.use_fancy_tab_bar = false', 'config.tab_bar_at_bottom=true', 'wezterm.on("format-tab-title", f)', 'config.window_frame = { font_size = 20 }']) assert.equal(tabStyle(lua), null, lua)
+  assert.ok(tabStyle('-- config.use_fancy_tab_bar = false\nconfig.window_frame = { active_titlebar_bg = "#000" }'))
+  assert.equal(tabCenter(['a'], 0, 1000, tabStyle('config.hide_tab_bar_if_only_one_tab = true'), () => 50), null)
+  assert.equal(tabCenter(['a'], 0, 1000, null, () => 50), null)
 })
