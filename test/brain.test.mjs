@@ -37,17 +37,17 @@ test('events map to the right meaning for each agent', () => {
   assert.equal(kind({ agent: 'someone', event: 'Stop' }), null)
 })
 
-test('a finished answer waits a moment, then escalates and pounds once at five minutes', () => {
+test('a finished answer waits a moment, then escalates and pounds once at two minutes', () => {
   const d = desk()
   d.send('Stop')
   assert.equal(d.run(1).mood, 'sleep')
-  assert.deepEqual(d.moods(120), ['tap', 'tap huff', 'mad', 'wait'])
-  assert.deepEqual(d.moods(175).at(-1), 'wait')
+  assert.deepEqual(d.moods(100), ['tap', 'tap huff', 'mad', 'wait'])
+  assert.deepEqual(d.moods(15).at(-1), 'wait')
   assert.deepEqual(d.moods(15), ['wait', 'pound', 'wait'])
   assert.deepEqual(d.moods(700), ['wait'])
 })
 
-test('an approval turns its back, pounds at five minutes and turns back again', () => {
+test('an approval turns its back, pounds at two minutes and turns back again', () => {
   const d = desk()
   d.send('PermissionRequest', 1, { tool: 'Bash' })
   assert.deepEqual(d.moods(400), ['sleep', 'stuck tap', 'stuck sass', 'stuck pound', 'stuck sass'])
@@ -80,7 +80,7 @@ test('only the waiting tool clears an approval', () => {
   assert.equal(d.run(3).mood, 'sleep')
 })
 
-test('looking at an answer calms the cat but does not stop the five-minute reminder', () => {
+test('looking at an answer calms the cat but does not stop the two-minute reminder', () => {
   const d = desk()
   d.send('Stop'); d.run(5)
   d.run(3, looking(1))
@@ -103,7 +103,7 @@ test('looking at an approval calms it but keeps it waiting', () => {
 
 test('it does not pound while you type in that tab', () => {
   const d = desk()
-  d.send('Stop'); d.run(290)
+  d.send('Stop'); d.run(110)
   d.run(30, looking(1, 1))
   assert.ok(!d.view.mood.includes('pound'))
   assert.equal(d.run(1, looking(1, 11)).mood, 'pound')
@@ -118,7 +118,7 @@ test('snooze, lock and sleep stop the reminder clock', () => {
   d.run(600, { locked: true })
   d.now += 3_600_000 // the Mac slept for an hour
   d.run(1)
-  assert.deepEqual(d.moods(200), ['wait'])
+  assert.deepEqual(d.moods(50), ['wait'])
   assert.ok(d.moods(60).includes('pound'))
 })
 
@@ -158,7 +158,7 @@ test('an agent with no terminal is listed but the cat stays asleep', () => {
 
 test('several overdue replies pound one at a time', () => {
   const d = desk()
-  d.send('Stop', 1); d.run(1); d.send('Stop', 2); d.run(298)
+  d.send('Stop', 1); d.run(1); d.send('Stop', 2); d.run(118)
   const seen = new Set()
   for (let i = 0; i < 40; i++) { d.run(0.5); if (d.view.mood === 'pound') seen.add(d.view.key) }
   assert.equal(seen.size, 2)

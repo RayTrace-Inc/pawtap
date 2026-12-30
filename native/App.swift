@@ -188,7 +188,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   // MARK: Settings
 
-  var nag: Double { config["nagMinutes"] as? Double ?? 5 }
+  var nag: Double { config["nagMinutes"] as? Double ?? 2 }
   func loadConfig() {
     if let d = try? Data(contentsOf: folder.appendingPathComponent("config.json")), let c = try? JSONSerialization.jsonObject(with: d) as? [String: Any] { config = c }
   }

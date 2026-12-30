@@ -48,7 +48,7 @@ function draw(){
  cat.className=happy?'happy':!t?'sleep':loud?(i===blocked?'stuck pound':'pound'):i===blocked?stage:calm?'wait':angry?'mad':'tap'
  cat.disabled=!t||happy
  $('#ask').hidden=active!==blocked;$('#approval').disabled=blocked>=0
- $('#status').textContent=happy?'Thank you. Finally.':t&&loud?'Five minutes! '+t.textContent+' is still waiting for you.':t&&i===blocked?t.textContent+' needs your approval.'+(stage==='stuck sass'?'  Fine. Be like that.':''):t?(angry?'Rapid paw taps!  ':'Tap tap.  ')+t.textContent+' is ready.'+(queue.length>1?'  +'+(queue.length-1)+' waiting':''):'Napping until the next reply.'
+ $('#status').textContent=happy?'Thank you. Finally.':t&&loud?'Two minutes! '+t.textContent+' is still waiting for you.':t&&i===blocked?t.textContent+' needs your approval.'+(stage==='stuck sass'?'  Fine. Be like that.':''):t?(angry?'Rapid paw taps!  ':'Tap tap.  ')+t.textContent+' is ready.'+(queue.length>1?'  +'+(queue.length-1)+' waiting':''):'Napping until the next reply.'
  $('#play').disabled=[1,2,3].every(i=>queue.includes(i)||(i===active&&done.has(i)))
 }
 function schedule(){clearTimeout(timer);angry=happy=loud=calm=false;if(queue.length){cat.className='';cat.getBoundingClientRect()}if(queue[0]===blocked)return sulk(false);draw();if(queue.length)timer=setTimeout(()=>{angry=true;draw();timer=setTimeout(pound,8000)},6000)}
