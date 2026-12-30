@@ -25,7 +25,7 @@ You start three agents, switch tabs, and forget one. It has been waiting for a y
 | <img src="docs/ready.gif" width="250" alt="The cat taps twice with one paw"> | <img src="docs/impatient.gif" width="250" alt="The cat flicks its tail quickly"> | <img src="docs/tantrum.gif" width="250" alt="The cat scowls and taps in a fast flurry"> |
 | **Taps twice**<br>as soon as the agent finishes | **Flicks its tail**<br>after 20 seconds | **Throws a small tantrum**<br>after 45 seconds, once |
 | <img src="docs/waiting.gif" width="250" alt="The cat sits still with a frown"> | <img src="docs/pounding.gif" width="250" alt="A bigger, scowling cat pounds on the terminal with both paws"> | <img src="docs/nap.gif" width="250" alt="The cat sleeps with its eyes closed"> |
-| **Waits, unimpressed**<br>after the tantrum | **Pounds on the terminal**<br>after 5 minutes without a reply, once | **Naps**<br>when nobody needs you |
+| **Waits, unimpressed**<br>after the tantrum | **Pounds on the terminal**<br>after 2 minutes without a reply, once | **Naps**<br>when nobody needs you |
 
 ### When an agent needs your OK
 
@@ -36,7 +36,7 @@ An agent that is stuck goes ahead of every finished answer.
 | <img src="docs/approval.gif" width="250" alt="The cat taps under a label saying Claude Code needs your OK"> | <img src="docs/turned-back.gif" width="250" alt="The cat turns its back, looks sideways at you and slaps its tail"> | <img src="docs/happy.gif" width="250" alt="The cat hops"> |
 | **Taps**<br>and says who needs you | **Turns its back on you**<br>after 10 seconds | **Hops**<br>when you answer |
 
-Looking at the tab calms the cat down. Only a reply stops the five-minute reminder.
+Looking at the tab calms the cat down. Only a reply stops the two-minute reminder.
 
 If your Mac has Reduce Motion on, the cat changes pose without moving. You can turn animations back on from the paw in the menu bar.
 
@@ -71,7 +71,7 @@ pawtap demo      # pretends an agent needs your approval
 | `pawtap login on`, `pawtap login off` | Starts the cat with your Mac, or not |
 | `pawtap uninstall` | Disconnects the agents and removes the app |
 
-The paw in the menu bar lists everyone who is waiting. From there you can snooze the cat, change or turn off the five-minute reminder, and hide the cat while it naps.
+The paw in the menu bar lists everyone who is waiting. From there you can snooze the cat, change or turn off the two-minute reminder, and hide the cat while it naps.
 
 ## How it works
 

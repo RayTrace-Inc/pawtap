@@ -3,7 +3,7 @@
 // and the tests run it in Node. Time is in milliseconds and always passed in.
 (function (root) {
   const SECOND = 1000
-  const DEFAULTS = { nagMinutes: 5 }
+  const DEFAULTS = { nagMinutes: 2 }
   const T = {
     settle: 1.5 * SECOND, dwell: 2 * SECOND,
     huff: 20 * SECOND, tantrum: 45 * SECOND, tantrumLasts: 4 * SECOND, sass: 10 * SECOND,

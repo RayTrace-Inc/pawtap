@@ -101,7 +101,7 @@ With nothing waiting, the cat naps, breathes slowly and occasionally twitches an
 | 20 seconds | Flick tail, flatten ears and look toward the user. |
 | 45 seconds | One silent burst of fast taps and a scowl. |
 | Afterwards | Sulk quietly beside the pending count. |
-| 5 minutes without a reply | Pound on the terminal, as described below. |
+| 2 minutes without a reply | Pound on the terminal, as described below. |
 | Acknowledged | Relax, then visit the next pending pane or return to the desktop edge. |
 
 A failed turn uses the same timing with a grumpy face. The menu says it failed.
@@ -115,30 +115,30 @@ This one should be sassier and easy to tell apart at a glance. The agent is stuc
 | Arrival | Hop over and tap twice, with a "needs approval" badge. |
 | 10 seconds | Turn its back on you, glance over its shoulder with a side-eye and slap the tab with its tail. |
 | Afterwards | Keep its back turned and wait quietly with the badge. |
-| 5 minutes without an answer | Turn around and pound on the terminal, as described below. |
+| 2 minutes without an answer | Turn around and pound on the terminal, as described below. |
 | Answered | Turn around with a small happy hop, then move on. |
 
 A question uses the same timing, but the cat tilts its head and holds up one paw instead of turning its back.
 
-### Five minutes without a reply
+### Two minutes without a reply
 
 This is the last, loudest reminder, for windows where Claude Code, Codex or agy finished or asked something and you never acted. The cat grows larger, scowls, shakes its head and hammers the terminal's top edge with both paws for about four seconds, with impact marks under each paw. Then it goes back to waiting quietly.
 
-- **Each pane has its own five-minute clock.** It starts when the agent finishes or asks, even if the cat is busy on another tab. If several are due, the cat visits them one at a time, oldest first.
+- **Each pane has its own two-minute clock.** It starts when the agent finishes or asks, even if the cat is busy on another tab. If several are due, the cat visits them one at a time, oldest first.
 - **Looking is not acting.** Opening the pane quiets the earlier reminders, but the clock keeps running until you send that agent a message, answer its prompt, close the session or choose "Done with this one" in the menu.
 - **Once per reply.** The cat pounds once, then leaves only the badge. A new reply starts a new clock.
 - **It never gets in the way.** The cat draws over the terminal without moving the window, taking keyboard focus or typing anything. If you are typing in that pane, wait until you pause for ten seconds.
 - If the pane is hidden, minimized or on another Space, pound at the desktop edge with the agent's name instead.
-- Make the five minutes adjustable, with an off switch. Snooze and screen lock pause the clock.
+- Make the two minutes adjustable, with an off switch. Snooze and screen lock pause the clock.
 
 ### Queue and focus rules
 
 - Queue blocked agents first, then oldest first. When an approval arrives, the cat leaves a finished answer to deal with it, then comes back. Merge repeat replies in the same pane and preserve its queue position. A newly visible queue head gets its own timer. Opening a later answer clears only that item.
-- For a finished or failed turn, treat two continuous seconds of foreground focus on the exact pane as acknowledgement of the earlier reminders. The five-minute reminder needs a reply. This is a proxy for reading. A click on the cat can clear immediately once the jump is verified. Brief tab switches and focus in a neighboring split do not count.
+- For a finished or failed turn, treat two continuous seconds of foreground focus on the exact pane as acknowledgement of the earlier reminders. The two-minute reminder needs a reply. This is a proxy for reading. A click on the cat can clear immediately once the jump is verified. Brief tab switches and focus in a neighboring split do not count.
 - If the answer finishes in the pane already in focus, wait through the dwell period before animating. If focus leaves early, enqueue it.
 - Clicking through to, or looking at, a pane that is waiting on an approval or question quiets the cat but does not clear the alert, because the agent is still stuck. Keep the badge until the agent moves on.
 - Pause reminders during snooze and screen lock. Resume gently. Sound stays off.
-- Follow the macOS Reduce Motion setting by default, with a PawTap setting to animate anyway. Reduce Motion is on for this Mac, so without that setting the cat would never move here. The still version keeps the poses: paw on the tab for an answer, the badge and then a turned back for an approval, and the larger scowling cat at five minutes.
+- Follow the macOS Reduce Motion setting by default, with a PawTap setting to animate anyway. Reduce Motion is on for this Mac, so without that setting the cat would never move here. The still version keeps the poses: paw on the tab for an answer, the badge and then a turned back for an approval, and the larger scowling cat at two minutes.
 
 ## 6. Build and release sequence
 
@@ -146,14 +146,14 @@ This is the last, loudest reminder, for windows where Claude Code, Codex or agy 
 |---|---|---|
 | A · Routing | Diagnostic receiver and three agent adapters | Pass the live tests in section 1. Record exact placement or fallback per window type. |
 | B · Working companion | Menu app, queue and static orange cat | Click through two windows and split panes in the correct order without focus theft. |
-| C · Animation | Hop, tap, tantrum, turned back, five-minute pounding, snooze and acknowledgement | Use a fake clock to test every transition. Confirm no repeated tantrum, including after sleep. Confirm the five-minute pounding fires once per reply, still fires after you only looked, and never fires after you replied or dismissed it. Tell an approval from a finished answer with Reduce Motion on. |
+| C · Animation | Hop, tap, tantrum, turned back, two-minute pounding, snooze and acknowledgement | Use a fake clock to test every transition. Confirm no repeated tantrum, including after sleep. Confirm the two-minute pounding fires once per reply, still fires after you only looked, and never fires after you replied or dismissed it. Tell an approval from a finished answer with Reduce Motion on. |
 | D · Personal install | Local app bundle, opt-in hook installer, health check and uninstall | Restart the app and WezTerm, repeat the three-agent demo, then remove only PawTap entries and verify existing hooks still run. |
 
-**Proposed effort** — Roughly 5–8 engineering days for a personal build if the routing and geometry probes succeed. This was set before the approval signals, turned-back artwork and five-minute reminder were added, so re-estimate after A. Also re-estimate if an agent needs a launcher or WezTerm needs a custom integration. Public distribution, other terminals, remote sessions and tmux are outside this first estimate.
+**Proposed effort** — Roughly 5–8 engineering days for a personal build if the routing and geometry probes succeed. This was set before the approval signals, turned-back artwork and two-minute reminder were added, so re-estimate after A. Also re-estimate if an agent needs a launcher or WezTerm needs a custom integration. Public distribution, other terminals, remote sessions and tmux are outside this first estimate.
 
 **Release checks** — Run queue tests with duplicate, missing and out-of-order events. Test a stopped app, denied permissions, a disconnected socket, stale IDs, tab movement, two displays with different scales, full screen and rapid focus changes. Test an approval answered by another hook, one denied, and one that arrives while the cat is on another tab. Verify hooks leave agent output and exit behavior unchanged. Preview configuration edits, preserve unrelated settings and make installation idempotent.
 
-**First demo to review** — Start Claude Code and Codex in different windows while working in agy. Let both finish. Ignore the first until the cat protests, click it, then manually visit the second. Next, have Claude Code ask for approval. The cat should tap with its badge, turn its back after ten seconds and turn around when you answer. Then leave one finished answer without a reply for five minutes and check that the cat pounds on that terminal once. The queue should clear and the cat should fall asleep.
+**First demo to review** — Start Claude Code and Codex in different windows while working in agy. Let both finish. Ignore the first until the cat protests, click it, then manually visit the second. Next, have Claude Code ask for approval. The cat should tap with its badge, turn its back after ten seconds and turn around when you answer. Then leave one finished answer without a reply for two minutes and check that the cat pounds on that terminal once. The queue should clear and the cat should fall asleep.
 
 ## 7. Distribution
 
